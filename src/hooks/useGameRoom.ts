@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { TierSocket } from './TierSocket';
 import { io, type Socket } from 'socket.io-client';
 import type {
   ActionAck,
@@ -77,7 +78,7 @@ function syncUrlToRoom(code: string | null): void {
 }
 
 export function useGameRoom() {
-  const socketRef = useRef<Socket | null>(null);
+  const socketRef = useRef<Socket | TierSocket | null>(null);
   const sessionTokenRef = useRef<string>(getOrCreateSessionToken());
   const activeCodeRef = useRef<string | null>(null);
   const clockOffsetRef = useRef<number>(0);
@@ -110,7 +111,7 @@ export function useGameRoom() {
 
   // Initialize Socket.IO client once
   useEffect(() => {
-    const socket = io({
+    const socket = import.meta.env.PROD ? new TierSocket() : io({
       transports: ['websocket', 'polling'],
       reconnection: true,
       reconnectionAttempts: Infinity,
