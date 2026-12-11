@@ -182,7 +182,8 @@ export class GameEngine {
 
   public createRoom(
     socketId: string,
-    payload: { name: string; avatarEmoji: string; avatarColor: AvatarColorId; sessionToken: string }
+    payload: { name: string; avatarEmoji: string; avatarColor: AvatarColorId; sessionToken: string },
+    assignedCode?: string
   ): { ok: true; room: ServerRoom; player: ServerPlayer } | { ok: false; error: string } {
     const name = sanitizeName(payload.name);
     if (name.length < 2) {
@@ -192,7 +193,7 @@ export class GameEngine {
     // Leave any previous room this socket was in
     this.leaveBySocket(socketId, true);
 
-    const code = this.generateUniqueCode();
+    const code = assignedCode ?? this.generateUniqueCode();
     const playerId = crypto.randomUUID();
     const player: ServerPlayer = {
       id: playerId,
