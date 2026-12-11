@@ -59,6 +59,7 @@ export function LobbyScreen({
   const [customError, setCustomError] = useState<string | null>(null);
   const [savingTheme, setSavingTheme] = useState(false);
 
+  const [search, setSearch] = useState('');
   const [catalogOpen, setCatalogOpen] = useState(false);
   const [catalogLoading, setCatalogLoading] = useState(false);
   const [catalogThemes, setCatalogThemes] = useState<CatalogThemeItem[]>([]);
@@ -151,10 +152,11 @@ export function LobbyScreen({
   };
 
   const categories = ['Todos', ...Array.from(new Set(catalogThemes.map((t) => t.category)))];
-  const filteredCatalog =
-    catalogCategory === 'Todos'
-      ? catalogThemes
-      : catalogThemes.filter((t) => t.category === catalogCategory);
+  const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const query = normalize(search.trim());
+  const filteredCatalog = catalogThemes.filter(t =>
+    (catalogCategory === 'Todos' || t.category === catalogCategory) && normalize(t.title).includes(query)
+  );
 
   return (
     <div className="mx-auto w-full max-w-[1160px] px-4 py-6 sm:px-6 lg:py-10">
@@ -568,6 +570,12 @@ export function LobbyScreen({
               </button>
             </div>
 
+            <div className="flex items-center gap-3 px-6 pt-3">
+              <input type="search" value={search} onChange={e => setSearch(e.target.value)}
+                className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/20 px-3 py-2 text-sm text-white"
+                placeholder="Buscar tema" aria-label="Buscar tema" />
+              <span className="text-xs text-zinc-400" aria-live="polite">{filteredCatalog.length} de {catalogThemes.length}</span>
+            </div>
             <div className="flex items-center gap-1.5 overflow-x-auto border-b border-[#2A2F3A] px-6 py-3">
               {categories.map((cat) => (
                 <button

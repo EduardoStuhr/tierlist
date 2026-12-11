@@ -16,7 +16,7 @@ import type {
   SlotEntry,
 } from '../shared/gameTypes.ts';
 import { AVATAR_COLORS, AVATAR_EMOJIS } from '../shared/gameTypes.ts';
-import { BUILT_IN_THEMES } from '../shared/themes.ts';
+import { BUILT_IN_THEMES, themeFamilies } from '../shared/themes.ts';
 
 const ROOM_CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const VOTE_DURATION_MS = 30_000;
@@ -559,6 +559,10 @@ export class GameEngine {
       pool = [...BUILT_IN_THEMES];
     }
 
+    // A new question about the same set of items belongs in a different match.
+    const usedFamilies = new Set(Array.from(room.usedThemeIds, id => themeFamilies.get(id) ?? id));
+    const fresh = pool.filter(t => !usedFamilies.has(themeFamilies.get(t.id) ?? t.id));
+    if (fresh.length) pool = fresh;
     const picked = pool[randomInt(pool.length)];
     room.usedThemeIds.add(picked.id);
     return {
