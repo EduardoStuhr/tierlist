@@ -1,0 +1,8 @@
+{
+  "name": "Tier List às Cegas",
+  "description": "Jogo web multiplayer em tempo real de ranking secreto onde amigos posicionam 5 itens às cegas sob pressão e votam nos rankings mais sensatos e desastrosos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
